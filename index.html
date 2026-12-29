@@ -1,199 +1,132 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WR Transfer Lab · NFL Big Data Bowl 2027</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NFL Big Data Bowl 2027 LAB</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
+<div class="topbar">
   <div class="brand">
-    <div class="brand-mark">WR</div>
+    <div class="brand-icon">WR</div>
     <div>
-      <div class="brand-title">WR Transfer Lab</div>
-      <div class="brand-sub">NFL Big Data Bowl 2027 · selected Combine movement measures vs WR route-break movement in NFL games — exploratory, cohort-relative, with stated limits</div>
+      <h1>NFL Big Data Bowl 2027 LAB</h1>
+      <p>WR Route-Break Comparison</p>
     </div>
   </div>
-  <div class="cohort-pill" id="cohortMeta">Loading cohort…</div>
-</header>
-
-<nav class="tabs" id="tabs" aria-label="Views">
-  <button type="button" class="tab active" data-view="grid">WR Grid <span class="tab-count" id="gridCount">75</span></button>
-  <button type="button" class="tab" data-view="compare">Compare <span class="tab-count" id="compareCount">0</span></button>
-  <button type="button" class="tab" data-view="patterns">Associations and Limits</button>
-  <button type="button" class="tab" data-view="methods">Methods &amp; Coverage</button>
-</nav>
-
-<main class="app-main">
-  <!-- ============================ GRID ============================ -->
-  <section id="view-grid" class="view">
-    <div class="view-head">
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-view="grid">COHORT</button>
+    <button class="nav-tab" data-view="compare">Compare</button>
+    <button class="nav-tab" data-view="limits">GRAPHS</button>
+    <button class="nav-tab" data-view="methods">Methods</button>
+  </div>
+</div>
+<div class="container">
+  <!-- ============================ WR LEADERBOARD ============================ -->
+  <section id="view-grid" class="view active">
+    <div class="page-head">
       <div>
-        <h1>The 75-WR cohort</h1>
-        <p class="lead">Every cell is complete: 75 WRs with ≥25 distinct regular-season tracked route plays, Combine SLANT + DAGGER tracking, and in-game route context (postseason rows kept as separate context, not combined into the primary result). Two separate 1–3★ ratings: <b>Study-defined Career Index</b> (volume + efficiency within draft class, a custom exploratory index — not an official NFL outcome) and <b>Field Rate Index</b> (rate-only, no volume). Click any header to sort; click any row to open its screenshot-ready Player Transfer Card in a popup — click outside or press Esc to return to the grid.</p>
+        <h2>WR COHORT</h2>
+        <p>Click any column header to sort | click a row to open their scouting card.</p>
+      </div>
+      <div class="controls">
+        <input type="text" id="searchBox" placeholder="Search WR name…">
+        <select id="classSelect">
+          <option value="all">All Draft Classes</option>
+        </select>
+        <button class="btn-glass" onclick="toggleDefs()">ℹ️ Metric Definitions</button>
       </div>
     </div>
-
-    <div class="toolbar">
-      <input type="text" id="gridSearch" placeholder="Search WR name…" autocomplete="off">
-      <select id="gridClass"><option value="">All draft classes</option></select>
-      <select id="gridStars">
-        <option value="">All career ratings</option>
-        <option value="3">Study-defined Career Index ★★★ (3 stars)</option>
-        <option value="2">Study-defined Career Index ★★ (2 stars)</option>
-        <option value="1">Study-defined Career Index ★ (1 star)</option>
-      </select>
-      <select id="gridPerfStars" title="Filter by Field Rate Index rating (rates only, no volume)">
-        <option value="">All field ratings</option>
-        <option value="3">Field Perf ★★★ (3 stars)</option>
-        <option value="2">Field Perf ★★ (2 stars)</option>
-        <option value="1">Field Perf ★ (1 star)</option>
-      </select>
-      <button type="button" class="btn-ghost" id="gridReset">Reset</button>
-      <div class="quick-sorts">
-        <span class="quick-label">Quick sort</span>
-        <button type="button" class="chip-btn" data-sort="app" title="Relative Index Ratio = in-game index ÷ closed-skill index × 100 · 100% = equal numerical scores · descriptive diagnostic only">Relative Index Ratio</button>
-        <button type="button" class="chip-btn" data-sort="closed">Closed skill</button>
-        <button type="button" class="chip-btn" data-sort="open">In-game</button>
-        <button type="button" class="chip-btn" data-sort="perf">Field performance</button>
-        <button type="button" class="chip-btn" data-sort="gamesSel">Games selected %</button>
-        <button type="button" class="chip-btn" data-sort="career">Career outcome</button>
+    <div id="defBox">
+      <div>
+        <strong style="color:var(--slate); display:block; margin-bottom:4px;">1. Movement Indices &amp; Change</strong>
+        - <b>Combine (Slate) and In-Game (Orange):</b> five oriented metric percentiles, both scored against one pooled reference.<br>
+        - <b>Score gap:</b> In-Game minus Combine (points). <b>Signed index change:</b> gap divided by Combine score, times 100; descriptive index change, not physical transfer.
+      </div>
+      <div>
+        <strong style="color:var(--orange); display:block; margin-bottom:4px;">2. Star Indices</strong>
+        • <b>Field Index ★ (Slate):</b> Equal-weight YPR, target rate, catch rate, and EPA/target (rate-only).<br>
+        - <b>Career Index (Orange):</b> 35% snaps, 30% yards, 20% YPR, 15% games within draft class; same fixed star cutoffs as Field Index (90+, 80+, 60+, 30+, 20+; below 20 gets no stars). The shared bands make scores easier to compare; the indices still measure different composites.<br>
+      </div>
+      <div>
+        <strong style="color:#fff; display:block; margin-bottom:4px;">3. Sample &amp; Data Guardrails</strong>
+        • Regular season only (≥25 tracked routes; preseason excluded, postseason separate).<br>
+        • <b>Games %:</b> Active games ÷ (17 × seasons since draft through 2025).
       </div>
     </div>
-
-    <div class="legend-strip">
-      <span><i class="swatch closed"></i> Closed-skill <b>percentile</b> = scripted Combine break index</span>
-      <span><i class="swatch open"></i> In-game <b>percentile</b> = median reactive break index</span>
-      <span><b>Relative Index Ratio (%)</b> = in-game index ÷ closed-skill index × 100 · 100% means the two scores are numerically equal · descriptive diagnostic only, not transfer or applied ability</span>
-      <span><b>Relative Rank Shift (pts)</b> = in-game index − closed-skill index · cohort percentiles on both sides</span>
-      <span><b>Study-defined Career Index ★ 1–3</b> = 35/30/20/15 class percentile composite (volume + efficiency) · custom index, not an official NFL outcome</span>
-      <span><b>Field Rate Index ★ 1–3</b> = equal-weight YPR · target rate · catch rate · EPA/target rates (no volume)</span>
-      <span><span class="cup-inline">🏆</span> = honors cup, separate · <b>★★★ + cup = Team Star</b></span>
-      <span><b>Games selected %</b> = games active ÷ (17 × seasons since draft year through 2025)</span>
+    <div class="board-scroll">
+      <div class="board-min">
+        <div class="board-header">
+          <div></div>
+          <div class="sort-th" data-key="name" onclick="toggleSort('name')">Player <span class="arrow"></span></div>
+          <div class="sort-th" data-key="class" onclick="toggleSort('class')">Class <span class="arrow"></span></div>
+          <div class="sort-th" data-key="combine" onclick="toggleSort('combine')">Combine <span class="arrow"></span></div>
+          <div class="sort-th" data-key="ingame" onclick="toggleSort('ingame')">In-Game <span class="arrow"></span></div>
+          <div class="sort-th" data-key="shift" onclick="toggleSort('shift')" title="Composite score gap = in-game index minus Combine index (points)">Gap <span class="arrow"></span></div>
+          <div class="sort-th" data-key="routesNum" onclick="toggleSort('routesNum')">Routes / Breaks <span class="arrow"></span></div>
+          <div class="sort-th" data-key="ypr" onclick="toggleSort('ypr')">YPR <span class="arrow"></span></div>
+          <div class="sort-th" data-key="field" onclick="toggleSort('field')">Field Idx <span class="arrow"></span></div>
+          <div class="sort-th active" data-key="career" onclick="toggleSort('career')">Career Idx <span class="arrow">▼</span></div>
+        </div>
+        <div id="pillList"></div>
+      </div>
     </div>
-
-    <div class="table-wrap grid-wrap">
-      <table class="grid-table" id="gridTable">
-        <thead>
-          <tr>
-            <th class="col-cmp" title="Select up to 4 to compare">Compare</th>
-            <th class="sortable" data-sort="name">WR / Career Stars <span class="sort-ind"></span></th>
-            <th class="sortable" data-sort="draftYear">Class <span class="sort-ind"></span></th>
-            <th class="sortable col-closed" data-sort="closed">Closed-Skill Index <span class="sort-ind"></span></th>
-            <th class="sortable col-open" data-sort="open">In-Game Index <span class="sort-ind"></span></th>
-            <th class="sortable col-gap" data-sort="gap">Relative Rank Shift (pts) <span class="sort-ind"></span></th>
-            <th class="sortable" data-sort="app" title="Relative Index Ratio = in-game index ÷ closed-skill index × 100. 100% = equal numerical scores. Descriptive diagnostic only.">Relative Index Ratio (%) <span class="sort-ind"></span></th>
-            <th class="sortable" data-sort="breaks">Routes / Breaks <span class="sort-ind"></span></th>
-            <th class="sortable" data-sort="games">Games <span class="sort-ind"></span></th>
-            <th class="sortable" data-sort="tgt">Targets <span class="sort-ind"></span></th>
-            <th class="sortable" data-sort="catch">Catches <span class="sort-ind"></span></th>
-            <th class="sortable" data-sort="ypr">YPR <span class="sort-ind"></span></th>
-            <th class="sortable col-perf" data-sort="perf">Field Rate Index <span class="sort-ind"></span></th>
-            <th class="sortable" data-sort="career">Study-defined Career Index <span class="sort-ind"></span></th>
-          </tr>
-        </thead>
-        <tbody id="gridBody"></tbody>
-      </table>
-    </div>
-    <p class="footnote">All 75 rows have complete card/grid values. Regular season only for the primary analysis (postseason kept as separate context, not combined); preseason tracking is excluded. Bars are cohort percentiles (0–100), not raw physical percentages. <b>Games</b> subtext is Games selected % = games active ÷ (17 × seasons observed since draft year through 2025; 2023 = 51 possible, 2024 = 34, 2025 = 17). <b>Targets</b> subtext = target rate (targets ÷ routes); <b>Catches</b> subtext = catch rate (catches ÷ targets, — when a WR has 0 targets). <b>Field Rate Index</b> is rate-only (YPR, target rate, catch rate, EPA per target); <b>Study-defined Career Index</b> adds volume (35% snaps, 30% yards, 20% YPR, 15% games active/started, class percentiles). Cup marks honors and is never mixed into either star rating. <b>Relative Index Ratio (%) = in-game index ÷ closed-skill index × 100; 100% means the two scores are numerically equal — it is a descriptive diagnostic, not transfer or applied ability. Relative Rank Shift (pts) = in-game index − closed-skill index; each side is a cohort percentile.</p>
   </section>
-
   <!-- ============================ COMPARE ============================ -->
   <section id="view-compare" class="view hidden">
-    <div class="view-head">
+    <div class="page-head">
       <div>
-        <h1>Compare 2–4 WRs</h1>
-        <p class="lead">Put the paired bars side by side: blue = closed-skill Combine, orange = in-game median, percentiles oriented so longer is always better. Compare Study-defined Career Index vs Field Rate Index and Games selected %. The Relative Index Ratio is shown with its full definition and caveat.</p>
+        <h2>Side-by-Side Comparison</h2>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-glass" onclick="clearCompare()">Clear All</button>
       </div>
     </div>
-    <div class="toolbar">
-      <select id="compareAddSelect" aria-label="Add a WR to compare"><option value="">Add a WR…</option></select>
-      <button type="button" class="btn-ghost" id="compareClear">Clear</button>
-      <span class="toolbar-note" id="compareHint">Choose 2–4 WRs. Max 4.</span>
+    <div class="compare-controls">
+      <select id="compareSelect" onchange="addCompareFromSelect()">
+        <option value="">+ Add player to compare…</option>
+      </select>
+      <span id="compareCount" class="compare-count" aria-live="polite">0/4</span>
     </div>
-    <div class="cmp-pills" id="comparePills"></div>
-    <div id="compareHost"></div>
+    <div id="compareGrid" class="compare-grid"></div>
   </section>
-
-  <!-- ============================ ASSOCIATIONS AND LIMITS ============================ -->
-  <section id="view-patterns" class="view hidden">
-    <div class="view-head">
+  <!-- ============================ ASSOCIATIONS & LIMITS ============================ -->
+  <section id="view-limits" class="view hidden">
+    <div class="page-head">
       <div>
-        <h1>Associations and Limits</h1>
-        <p class="lead">In this 75-WR cohort, the movement indices show weak association with the study-defined career index. The relative index ratio varies, but does not explain why players differ.</p>
+        <h2>GRAPHS</h2>
+
       </div>
     </div>
-
-    <!-- A. Short finding -->
-    <div class="panel verdict-banner" id="verdictBanner"></div>
-
-    <!-- B. Associations with career index -->
-    <div class="panel">
-      <h2>Associations with the Study-defined Career Index</h2>
-      <p class="panel-sub" id="signalNote">Spearman rank correlation with the Study-defined Career Index (N=75 unless noted), grouped by observed association strength. Bars show |ρ|; ρ is the sample statistic; only the Fisher-z 95% CI is approximate.</p>
-      <div id="signalGroups"></div>
-    </div>
-
-    <!-- B2. Relative Index Ratio -->
-    <div class="panel overlooked-panel" id="appRatePanel">
-      <h2>Relative Index Ratio — descriptive diagnostic</h2>
-      <p class="panel-sub">Relative Index Ratio = in-game index ÷ closed-skill index × 100. Both sides are cohort-relative composite scores (0–100 percentiles). 100% means the two scores are numerically equal — it does not mean physical ability was fully applied in games. The ratio is sensitive to a low Combine index and can become large; it does not measure transfer, improvement, or why players differ.</p>
-      <div id="appRateCallout"></div>
-    </div>
-
-    <!-- C. Games graph -->
-    <div class="panel" id="appGamesPanel">
-      <h2>Relative Index Ratio and games active</h2>
-      <p class="panel-sub">Relative Index Ratio = in-game index ÷ closed-skill index × 100. Each dot is one WR, colored by draft year; toggle classes on/off below. The solid <b>100% line</b> means the in-game and closed-skill composite scores are numerically equal — not a transfer or applied-ability threshold. Bands are game-volume buckets, confounded with draft year and time observed (the &gt;40-games group is all 2023 draftees in this cohort), so this chart cannot establish a career-stage change.</p>
-      <div id="appGamesYears" class="year-toggles" role="group" aria-label="Toggle draft class dots"></div>
-      <div id="appGamesScatter" class="appgames-scatter"></div>
-      <div id="appGamesNote" class="appgames-note"></div>
-    </div>
-
-    <!-- D. Advanced -->
-    <details class="advanced">
-      <summary>Advanced statistics (for the curious)</summary>
-      <div id="advancedHost"></div>
-    </details>
+    <div id="limitsHost"></div>
   </section>
-
   <!-- ============================ METHODS ============================ -->
   <section id="view-methods" class="view hidden">
-    <div class="view-head">
+    <div class="page-head">
       <div>
-        <h1>Methods &amp; Coverage</h1>
-        <p class="lead">How the WR sample, movement measures, and dashboard scores were built — and what these data cannot explain.</p>
+        <h2>METHODS &amp; COVERAGE</h2>
+        <p>How tracking data, composite scores, and star tiers were constructed.</p>
       </div>
     </div>
     <div id="methodsHost"></div>
   </section>
-</main>
-
-<!-- Player Transfer Card popup (click outside, Close, or Esc to dismiss) -->
-<div id="cardModal" class="card-modal hidden" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
-  <div class="card-modal-backdrop" data-card-close></div>
-  <div class="card-modal-panel">
-    <div class="card-modal-head">
-      <div>
-        <h2 id="cardModalTitle">Player Transfer Card</h2>
-        <div class="rank-note" id="cardRankNote"></div>
+</div>
+<!-- ============================ PLAYER SCOUTING CARD MODAL ============================ -->
+<div id="scoutModal" class="modal-bg" onclick="if(event.target===this) closeModal()">
+  <div class="scout-modal brushed-glass-card">
+    <div class="scout-topbar">
+      <button class="btn-glass" onclick="closeModal()">← Back to Leaderboard</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-glass" onclick="stepCard(-1)">← Prev</button>
+        <button class="btn-glass" onclick="stepCard(1)">Next →</button>
+        <label class="compare-toggle modal-compare-toggle"><input id="modalCompareCheckbox" class="compare-checkbox" data-compare-checkbox type="checkbox"><span>Compare</span></label>
       </div>
-      <button type="button" class="btn-ghost card-modal-close" id="cardModalClose" data-card-close aria-label="Close popup">✕ Close</button>
     </div>
-    <div class="toolbar card-toolbar">
-      <select id="cardPlayerSelect" aria-label="Choose WR"></select>
-      <button type="button" class="btn-ghost" id="cardPrev">← Prev</button>
-      <button type="button" class="btn-ghost" id="cardNext">Next →</button>
-      <button type="button" class="btn-primary" id="cardDownload">Download PNG</button>
-      <button type="button" class="btn-ghost" id="cardCompareAdd">Add to Compare</button>
-    </div>
-    <div id="cardHost" class="card-host"></div>
+    <div id="scoutBody" style="padding:14px 22px;"></div>
   </div>
 </div>
-
-<div id="toast" class="toast hidden"></div>
 <script src="app.js"></script>
 </body>
 </html>
