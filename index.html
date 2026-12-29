@@ -18,9 +18,9 @@
   </div>
   <div class="nav-tabs">
     <button class="nav-tab active" data-view="grid">COHORT</button>
-    <button class="nav-tab" data-view="compare">Compare</button>
+    <button class="nav-tab" data-view="compare">COMPARE</button>
     <button class="nav-tab" data-view="limits">GRAPHS</button>
-    <button class="nav-tab" data-view="methods">Methods</button>
+    <button class="nav-tab" data-view="methods">METHODS</button>
   </div>
 </div>
 <div class="container">
@@ -48,12 +48,12 @@
       <div>
         <strong style="color:var(--orange); display:block; margin-bottom:4px;">2. Star Indices</strong>
         • <b>Field Index ★ (Slate):</b> Equal-weight YPR, target rate, catch rate, and EPA/target (rate-only).<br>
-        - <b>Career Index (Orange):</b> 35% snaps, 30% yards, 20% YPR, 15% games within draft class; same fixed star cutoffs as Field Index (90+, 80+, 60+, 30+, 20+; below 20 gets no stars). The shared bands make scores easier to compare; the indices still measure different composites.<br>
+        • <b>Career Index ★ (Orange):</b> 35% snaps, 30% yards, 20% YPR, 15% games within draft class; same fixed star cutoffs as Field Index (90+, 80+, 60+, 30+, 20+; below 20 gets no stars). The shared bands make scores easier to compare; the indices still measure different composites.<br>
       </div>
       <div>
         <strong style="color:#fff; display:block; margin-bottom:4px;">3. Sample &amp; Data Guardrails</strong>
-        • Regular season only (≥25 tracked routes; preseason excluded, postseason separate).<br>
-        • <b>Games %:</b> Active games ÷ (17 × seasons since draft through 2025).
+        <div>Regular season only (≥25 tracked routes; preseason excluded, postseason separate).</div>
+        <div><b>Games %:</b> Active games ÷ (17 × seasons since draft through 2025).</div>
       </div>
     </div>
     <div class="board-scroll">
@@ -121,7 +121,7 @@
       <div style="display:flex; gap:8px;">
         <button class="btn-glass" onclick="stepCard(-1)">← Prev</button>
         <button class="btn-glass" onclick="stepCard(1)">Next →</button>
-        <label class="compare-toggle modal-compare-toggle"><input id="modalCompareCheckbox" class="compare-checkbox" data-compare-checkbox type="checkbox"><span>Compare</span></label>
+        <span id="modalCompareSlot" style="display:contents;"></span>
       </div>
     </div>
     <div id="scoutBody" style="padding:14px 22px;"></div>

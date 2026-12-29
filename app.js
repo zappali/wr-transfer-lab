@@ -955,6 +955,8 @@ const buildCardHTML = (p, insideCompare = false) => {
 
 const renderCard = p => {
   document.getElementById("scoutBody").innerHTML = buildCardHTML(p, false);
+  const modalCompareSlot = document.getElementById("modalCompareSlot");
+  if (modalCompareSlot) modalCompareSlot.innerHTML = `<label class="compare-toggle modal-compare-toggle"><input id="modalCompareCheckbox" class="compare-checkbox" data-compare-checkbox type="checkbox"><span>Compare</span></label>`;
   document.getElementById("scoutModal").classList.add("open");
   syncModalCompareCheckbox();
 };
@@ -971,6 +973,8 @@ const openCard = id => {
 const closeModal = (keepHash = true) => {
   state.cardOpen = false;
   document.getElementById("scoutModal").classList.remove("open");
+  const modalCompareSlot = document.getElementById("modalCompareSlot");
+  if (modalCompareSlot) modalCompareSlot.innerHTML = "";
   if (keepHash) syncHash();
 };
 
