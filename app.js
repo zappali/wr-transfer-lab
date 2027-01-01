@@ -9,6 +9,10 @@ const signed = (v, d = 0) => {
 };
 const fmtInt = v => (v == null || !Number.isFinite(v) ? "—" : String(Math.round(v)));
 const fmtNum = (v, d = 1) => (v == null || !Number.isFinite(v) ? "—" : Number(v).toFixed(d));
+const draftPickText = p => {
+  const pick = p && p.draftPick;
+  return pick == null || pick === "" || !Number.isFinite(Number(pick)) ? "N/A" : String(pick);
+};
 const heightText = inches => {
   if (!inches) return "—";
   const ft = Math.floor(inches / 12);
@@ -160,7 +164,7 @@ const renderBoard = () => {
         <div class="player-name" style="font-weight:700; color:#fff;">${esc(p.name)}${cupMark}</div>
         <div class="sub-txt">${esc(p.college)}</div>
       </div>
-      <div><strong>${p.draftYear}</strong><div class="sub-txt">#${p.draftPick}</div></div>
+      <div><strong>${p.draftYear}</strong><div class="sub-txt">#${draftPickText(p)}</div></div>
       <div class="mini-bar"><span style="width:24px; font-weight:700; color:var(--slate-light);">${p.closed.score.toFixed(0)}</span><div class="track"><div class="fill-slate" style="width:${cw}%"></div></div></div>
       <div class="mini-bar"><span style="width:24px; font-weight:700; color:var(--orange);">${p.open.score.toFixed(0)}</span><div class="track"><div class="fill-orange" style="width:${ow}%"></div></div></div>
       <div style="font-weight:700; color:${shiftCls};">${shiftTxt}</div>
@@ -530,6 +534,107 @@ const renderLimits = () => {
     return html;
   };
 
+  const forestFmt = v => (v > 0 ? "+" + v.toFixed(2) : v.toFixed(2));
+  const forestSeries = {
+    career: {
+      label: "Career Index (N=75)", tipLabel: "Career Index", n: 75,
+      ci: "graphs-forest-ci-career", dot: "graphs-forest-dot-career", val: "graphs-forest-val-career", swatch: "graphs-forest-swatch-career",
+    },
+    field: {
+      label: "Field IDX (N=74)", tipLabel: "Field IDX", n: 74,
+      ci: "graphs-forest-ci-field", dot: "graphs-forest-dot-field", val: "graphs-forest-val-field", swatch: "graphs-forest-swatch-field",
+    },
+    combine: {
+      label: "Combine Movement Index (N=75)", tipLabel: "Opportunity Index", n: 75,
+      ci: "graphs-forest-ci-career", dot: "graphs-forest-dot-career", val: "graphs-forest-val-career", swatch: "graphs-forest-swatch-career",
+    },
+    ingame: {
+      label: "In-Game Movement Index (N=75)", tipLabel: "Opportunity Index", n: 75,
+      ci: "graphs-forest-ci-field", dot: "graphs-forest-dot-field", val: "graphs-forest-val-field", swatch: "graphs-forest-swatch-field",
+    },
+  };
+
+  const buildForestPanel = ({ ariaLabel, kicker, title, subtitle, legendKeys, rows, note = "" }) => {
+    const W = 560, rowH = 52, padL = 180, padR = 50, padT = 24, padB = 34;
+    const H = padT + rows.length * rowH + padB;
+    const plotW = W - padL - padR;
+    const sx = v => padL + ((v + 0.5) / 1.0) * plotW;
+    const plotBottom = H - padB;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="graphs-forest-svg" role="img" aria-label="${attrEsc(ariaLabel)}">`;
+    svg += `<rect x="${sx(-0.2)}" y="${padT}" width="${sx(0.2) - sx(-0.2)}" height="${plotBottom - padT}" rx="6" class="graphs-forest-band"/>`;
+    svg += `<text x="${sx(0)}" y="${padT - 7}" text-anchor="middle" class="graphs-forest-band-label">NEAR-ZERO NOISE ZONE (−0.20 TO +0.20)</text>`;
+    for (const t of [-0.4, -0.2, 0, 0.2, 0.4]) {
+      const x = sx(t);
+      svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${plotBottom}" class="${t === 0 ? "graphs-forest-zero" : "graphs-forest-gridline"}"/>`;
+      svg += `<text x="${x}" y="${H - 10}" text-anchor="middle" class="${t === 0 ? "graphs-forest-tick-zero" : "graphs-forest-tick"}">${t === 0 ? "0.00 (No Effect)" : forestFmt(t)}</text>`;
+    }
+    svg += rows.map((rowData, i) => {
+      const yMid = padT + i * rowH + rowH / 2;
+      const ys = rowData.items.length === 1 ? [yMid] : [yMid - 8, yMid + 8];
+      let row = i > 0 ? `<line x1="0" y1="${padT + i * rowH}" x2="${W}" y2="${padT + i * rowH}" class="graphs-forest-row-sep"/>` : "";
+      row += `<text x="6" y="${yMid + 4}" class="graphs-forest-trait">${esc(rowData.name)}</text>`;
+      row += rowData.items.map((item, j) => {
+        const s = forestSeries[item.key];
+        const y = ys[j];
+        const tipName = `${rowData.name} · ${s.tipLabel}`;
+        const tipDetail = `ρ ${forestFmt(item.rho)} · 95% CI [${forestFmt(item.lo)}, ${forestFmt(item.hi)}] · N=${s.n}`;
+        return `<line x1="${sx(item.lo)}" y1="${y}" x2="${sx(item.hi)}" y2="${y}" class="${s.ci}"/>`
+          + `<circle class="graphs-point ${s.dot}" data-tip-name="${attrEsc(tipName)}" data-tip-detail="${attrEsc(tipDetail)}" cx="${sx(item.rho)}" cy="${y}" r="4.5" aria-label="${attrEsc(tipName)}"></circle>`
+          + `<text x="${sx(item.hi) + 8}" y="${y + 3.5}" class="${s.val}">${forestFmt(item.rho)}</text>`;
+      }).join("");
+      return row;
+    }).join("");
+    svg += `</svg>`;
+
+    const legend = legendKeys.map(key => {
+      const s = forestSeries[key];
+      return `<span><i class="${s.swatch}"></i>${esc(s.label)}</span>`;
+    }).join("");
+
+    return `
+      <div class="graphs-panel graphs-forest-panel">
+        <div class="graphs-panel-head">
+          <div class="graphs-panel-title">
+            <div class="graphs-kicker">${esc(kicker)}</div>
+            <div class="graphs-gap-title">${esc(title)}</div>
+            <div class="graphs-stat">${esc(subtitle)}</div>
+          </div>
+          <div class="graphs-forest-legend">${legend}</div>
+        </div>
+        <div class="graphs-chart graphs-forest-chart">${svg}</div>
+        ${note ? `<div class="graphs-forest-note">${esc(note)}</div>` : ""}
+      </div>`;
+  };
+
+  const forestTraitPanel = buildForestPanel({
+    ariaLabel: "Combine trait associations with Career Index and Field IDX, with 95% bootstrap confidence intervals",
+    kicker: "Combine Traits vs. Receiving Outcomes",
+    title: "All 10 Point Estimates Sit Inside the ±0.20 Noise Zone",
+    subtitle: "Spearman ρ and 1,500-resample bootstrap 95% CIs across Career Index (N=75) and Field IDX (N=74).",
+    legendKeys: ["career", "field"],
+    rows: [
+      { name: "Entry speed", items: [{ key: "career", rho: -0.04, lo: -0.27, hi: 0.19 }, { key: "field", rho: 0.06, lo: -0.19, hi: 0.30 }] },
+      { name: "Braking load", items: [{ key: "career", rho: 0.07, lo: -0.17, hi: 0.30 }, { key: "field", rho: 0.16, lo: -0.09, hi: 0.39 }] },
+      { name: "Speed retention", items: [{ key: "career", rho: 0.11, lo: -0.11, hi: 0.31 }, { key: "field", rho: 0.07, lo: -0.18, hi: 0.29 }] },
+      { name: "Exit acceleration", items: [{ key: "career", rho: 0.10, lo: -0.14, hi: 0.31 }, { key: "field", rho: -0.10, lo: -0.33, hi: 0.14 }] },
+      { name: "Cut transition time", items: [{ key: "career", rho: 0.15, lo: -0.10, hi: 0.38 }, { key: "field", rho: -0.01, lo: -0.26, hi: 0.21 }] },
+    ],
+  });
+
+  const forestOpportunityPanel = buildForestPanel({
+    ariaLabel: "Combine and In-Game Movement Index associations with Opportunity Index, with 95% bootstrap confidence intervals",
+    kicker: "Movement Indices vs. Opportunity Index",
+    title: "Both Point Estimates Sit Inside the ±0.20 Noise Zone",
+    subtitle: "Spearman ρ and 1,500-resample bootstrap 95% CIs against Opportunity Index (snaps + games only, no receiving yards or YPR).",
+    legendKeys: ["combine", "ingame"],
+    rows: [
+      { name: "Combine Movement Index", items: [{ key: "combine", rho: 0.19, lo: -0.03, hi: 0.40 }] },
+      { name: "In-Game Movement Index", items: [{ key: "ingame", rho: -0.13, lo: -0.35, hi: 0.10 }] },
+    ],
+    note: "Both 95% CIs include zero, and the associations are no stronger than against the Career Index.",
+  });
+
   const renderGraphs = () => {
     let leftPts, leftXLabel, leftLineColor;
     if (gs.left === "combine") {
@@ -565,10 +670,10 @@ const renderLimits = () => {
         <div class="graphs-head">
           <div class="graphs-legend">
             <span class="graphs-kicker">Highlight Class:</span>
-            <button class="graphs-pill active" data-cls="all">All (75)</button>
-            <button class="graphs-pill" data-cls="2023"><span class="graphs-dot" style="background:#f8fafc"></span> 2023</button>
-            <button class="graphs-pill" data-cls="2024"><span class="graphs-dot" style="background:#f97316"></span> 2024</button>
-            <button class="graphs-pill" data-cls="2025"><span class="graphs-dot" style="background:#94a3b8"></span> 2025</button>
+            <button class="graphs-pill ${gs.cls === "all" ? "active" : ""}" data-cls="all">All (75)</button>
+            <button class="graphs-pill ${gs.cls === "2023" ? "active" : ""}" data-cls="2023"><span class="graphs-dot" style="background:#f8fafc"></span> 2023</button>
+            <button class="graphs-pill ${gs.cls === "2024" ? "active" : ""}" data-cls="2024"><span class="graphs-dot" style="background:#f97316"></span> 2024</button>
+            <button class="graphs-pill ${gs.cls === "2025" ? "active" : ""}" data-cls="2025"><span class="graphs-dot" style="background:#94a3b8"></span> 2025</button>
           </div>
         </div>
         <div class="story-grid">
@@ -612,6 +717,10 @@ const renderLimits = () => {
             <div class="graphs-chart">${tierGraph.svg}</div>
           </div>
           <div class="graphs-panel">${gapHtml}</div>
+        </div>
+        <div class="story-grid">
+          ${forestTraitPanel}
+          ${forestOpportunityPanel}
         </div>
         <div class="graphs-caveat">
           <strong style="color:#fff;">Diagnostic note:</strong> Only <span style="color:var(--orange);font-weight:700;">${positiveCount} of ${nTotal}</span> WRs post a higher in-game index than Combine index. Because Career Index incorporates snaps, yards, yards per route, and games active, correlations with on-field rate metrics are partly endogenous.
@@ -859,7 +968,7 @@ const buildCardHTML = (p, insideCompare = false) => {
   const routeLabel = routeCode ? routeCode.charAt(0) + routeCode.slice(1).toLowerCase() : "Live";
 
   const honorText = car.cup ? `· ${car.honors.text}` : '';
-  const draftMeta = `${p.draftYear} Draft #${p.draftPick}`;
+  const draftMeta = `${p.draftYear} Draft #${draftPickText(p)}`;
   const compareControl = insideCompare ? `<label class="compare-toggle"><input class="compare-checkbox" type="checkbox" data-compare-checkbox data-player-id="${p.id}" ${state.compareIds.includes(String(p.id)) ? "checked" : ""} onclick="event.stopPropagation()"><span>Compare</span></label>` : "";
   return `<div class="player-card-content${insideCompare ? " compare-player-card brushed-glass-card" : ""}">
     <!-- Hero Header -->
